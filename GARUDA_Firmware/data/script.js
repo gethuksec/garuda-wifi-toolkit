@@ -256,7 +256,7 @@ function showSection(sectionId, addToHistory = true) {
     });
 
     setTimeout(() => {
-        document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
         const target = document.getElementById(sectionId);
         if (target) {
             target.classList.add('active');
@@ -272,7 +272,7 @@ function showSection(sectionId, addToHistory = true) {
         }
 
         // Update nav
-        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
         const navItem = Array.from(document.querySelectorAll('.nav-item')).find(el => {
             const text = el.textContent.toLowerCase();
             if (sectionId === 'scanner') return text.includes('scan');
@@ -282,7 +282,7 @@ function showSection(sectionId, addToHistory = true) {
             if (sectionId === 'history') return text.includes('history');
             return text.includes('dashboard') || text.includes('home');
         });
-        if (navItem) navItem.classList.add('active');
+    if (navItem) navItem.classList.add('active');
     }, 150);
 
     // Update URL hash
@@ -438,14 +438,14 @@ async function startScan() {
 
         if (data.status === 'scanning') {
             setTimeout(poll, CONFIG.POLL_INTERVAL);
-            return;
-        }
+                return;
+            }
 
-        if (data.status === 'error') {
+            if (data.status === 'error') {
             showToast('Scan failed on device', 'error');
             finishScan();
-            return;
-        }
+                return;
+            }
 
         // Success!
         if (data.networks) {
@@ -628,7 +628,7 @@ function analyzeNetwork(index) {
 
     AppState.selectedNetwork = net;
     showSection('analysis');
-    
+
     logSystem(`Initiating security audit: ${net.ssid}`, 'info');
 
     // Update UI
@@ -940,8 +940,8 @@ function renderAnalysisReport(net, report) {
                         <p>${f.desc}</p>
                         ${f.cve ? `<a href="https://nvd.nist.gov/vuln/detail/${f.cve}" target="_blank" class="cve-link">${f.cve}</a>` : ''}
                     </td>
-                </tr>
-            `;
+            </tr>
+        `;
         });
     }
 
@@ -1014,6 +1014,8 @@ async function generateReport(format = 'txt') {
     } else if (format === 'csv') {
         const csv = buildCSVReport(report);
         downloadReport(csv, 'garuda_networks.csv', 'text/csv');
+    } else if (format === 'pdf') {
+        await generatePDFReport(report);
     } else {
         const txt = buildTextReport(report);
         downloadReport(txt, 'garuda_report.txt', 'text/plain');
@@ -1119,6 +1121,513 @@ function buildCSVReport(data) {
     });
     
     return csv;
+}
+
+async function generatePDFReport(data) {
+    // Check if jsPDF is available
+    if (!window.jspdf) {
+        showToast('PDF library not loaded. Using print dialog...', 'info');
+        logSystem('jsPDF not available, using print fallback', 'warn');
+        generatePrintablePDF(data);
+        return;
+    }
+    
+    try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+    
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 20;
+    let y = margin;
+    
+    // Colors
+    const primary = [0, 212, 170];
+    const dark = [10, 14, 20];
+    const gray = [120, 136, 153];
+    const red = [255, 71, 87];
+    const yellow = [255, 165, 2];
+    const green = [46, 213, 115];
+    
+    // Helper functions
+    const addPage = () => {
+        doc.addPage();
+        y = margin;
+    };
+    
+    const checkPage = (needed = 30) => {
+        if (y + needed > pageHeight - margin) addPage();
+    };
+    
+    // ═══════════════════════════════════════════════════════════════
+    // COVER PAGE
+    // ═══════════════════════════════════════════════════════════════
+    
+    // Header background
+    doc.setFillColor(...dark);
+    doc.rect(0, 0, pageWidth, 80, 'F');
+    
+    // Logo placeholder (shield shape)
+    doc.setFillColor(...primary);
+    doc.circle(pageWidth / 2, 35, 15, 'F');
+    doc.setFillColor(...dark);
+    doc.circle(pageWidth / 2, 35, 10, 'F');
+    doc.setFillColor(...primary);
+    doc.circle(pageWidth / 2, 35, 5, 'F');
+    
+    // Title
+    doc.setTextColor(...primary);
+    doc.setFontSize(28);
+    doc.setFont('helvetica', 'bold');
+    doc.text('GARUDA', pageWidth / 2, 60, { align: 'center' });
+    
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.text('WiFi Security Assessment Report', pageWidth / 2, 70, { align: 'center' });
+    
+    // Report info box
+    y = 100;
+    doc.setFillColor(245, 247, 250);
+    doc.roundedRect(margin, y, pageWidth - 2 * margin, 50, 3, 3, 'F');
+    
+    doc.setTextColor(60, 60, 60);
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    doc.text('COMPLIANCE ASSESSMENT REPORT', margin + 10, y + 15);
+    
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(...gray);
+    const reportDate = new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' });
+    doc.text(`Generated: ${reportDate}`, margin + 10, y + 28);
+    doc.text(`Report ID: GARUDA-${Date.now().toString(36).toUpperCase()}`, margin + 10, y + 38);
+    doc.text(`Auditor: GARUDA Security Toolkit v${CONFIG.VERSION}`, margin + 10, y + 48);
+    
+    // Executive Summary
+    y = 170;
+    doc.setTextColor(30, 30, 30);
+    doc.setFontSize(14);
+    doc.setFont('helvetica', 'bold');
+    doc.text('EXECUTIVE SUMMARY', margin, y);
+    
+    y += 15;
+    doc.setDrawColor(...primary);
+    doc.setLineWidth(0.5);
+    doc.line(margin, y, pageWidth - margin, y);
+    
+    y += 15;
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    
+    const summaryText = `This security assessment analyzed ${data.metadata.totalNetworks} wireless networks in the target environment. The assessment evaluates encryption protocols, authentication mechanisms, signal quality, and compliance with industry security standards including NIST SP 800-153, PCI DSS v4.0, ISO/IEC 27001:2022, and Indonesian data protection regulations (Permenkominfo 20/2016).`;
+    
+    const summaryLines = doc.splitTextToSize(summaryText, pageWidth - 2 * margin);
+    doc.text(summaryLines, margin, y);
+    y += summaryLines.length * 5 + 10;
+    
+    // Stats boxes
+    const boxWidth = (pageWidth - 2 * margin - 30) / 4;
+    const stats = [
+        { label: 'Total', value: data.metadata.totalNetworks, color: primary },
+        { label: 'Secure', value: data.summary.secure, color: green },
+        { label: 'Warning', value: data.summary.warning, color: yellow },
+        { label: 'Critical', value: data.summary.critical, color: red }
+    ];
+    
+    stats.forEach((stat, i) => {
+        const x = margin + i * (boxWidth + 10);
+        doc.setFillColor(...stat.color);
+        doc.roundedRect(x, y, boxWidth, 35, 2, 2, 'F');
+        
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(18);
+        doc.setFont('helvetica', 'bold');
+        doc.text(String(stat.value), x + boxWidth / 2, y + 18, { align: 'center' });
+        
+        doc.setFontSize(8);
+        doc.setFont('helvetica', 'normal');
+        doc.text(stat.label, x + boxWidth / 2, y + 28, { align: 'center' });
+    });
+    
+    // Compliance frameworks
+    y += 55;
+    doc.setTextColor(30, 30, 30);
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Compliance Frameworks Applied', margin, y);
+    
+    y += 10;
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(...gray);
+    
+    const frameworks = [
+        '• NIST SP 800-153: Guidelines for Securing Wireless Local Area Networks',
+        '• PCI DSS v4.0 Requirement 4.2: Strong Cryptography for Transmission',
+        '• ISO/IEC 27001:2022 Annex A.8.24: Use of Cryptography',
+        '• Permenkominfo 20/2016: Personal Data Protection in Electronic Systems'
+    ];
+    frameworks.forEach(fw => {
+        doc.text(fw, margin, y);
+        y += 6;
+    });
+    
+    // ═══════════════════════════════════════════════════════════════
+    // NETWORK INVENTORY PAGE
+    // ═══════════════════════════════════════════════════════════════
+    
+    addPage();
+    
+    // Header
+    doc.setFillColor(...dark);
+    doc.rect(0, 0, pageWidth, 25, 'F');
+    doc.setTextColor(...primary);
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('NETWORK INVENTORY', margin, 17);
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(8);
+    doc.text(`Page 2 | ${data.metadata.totalNetworks} Networks`, pageWidth - margin, 17, { align: 'right' });
+    
+    y = 40;
+    
+    // Table header
+    const colWidths = [50, 40, 25, 20, 20, 15];
+    const colX = [margin, margin + 50, margin + 90, margin + 115, margin + 135, margin + 155];
+    const headers = ['SSID', 'BSSID', 'Vendor', 'Enc', 'Score', 'CH'];
+    
+    doc.setFillColor(245, 247, 250);
+    doc.rect(margin, y, pageWidth - 2 * margin, 10, 'F');
+    
+    doc.setTextColor(80, 80, 80);
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'bold');
+    headers.forEach((h, i) => {
+        doc.text(h, colX[i] + 2, y + 7);
+    });
+    
+    y += 12;
+    
+    // Table rows
+    doc.setFont('helvetica', 'normal');
+    data.networks.forEach((net, idx) => {
+        checkPage(12);
+        
+        // Alternate row background
+        if (idx % 2 === 0) {
+            doc.setFillColor(252, 252, 252);
+            doc.rect(margin, y - 3, pageWidth - 2 * margin, 10, 'F');
+        }
+        
+        // Score color
+        const scoreColor = net.securityScore >= 70 ? green : net.securityScore >= 40 ? yellow : red;
+        
+        doc.setTextColor(40, 40, 40);
+        doc.setFontSize(7);
+        
+        // SSID (truncate if needed)
+        const ssid = net.ssid.length > 20 ? net.ssid.substring(0, 18) + '...' : net.ssid;
+        doc.text(ssid + (net.hidden ? ' [H]' : ''), colX[0] + 2, y + 4);
+        
+        // BSSID
+        doc.setTextColor(...gray);
+        doc.text(net.bssid, colX[1] + 2, y + 4);
+        
+        // Vendor
+        doc.setTextColor(40, 40, 40);
+        const vendor = (net.vendor || 'Unknown').substring(0, 10);
+        doc.text(vendor, colX[2] + 2, y + 4);
+        
+        // Encryption
+        doc.text(net.encryption, colX[3] + 2, y + 4);
+        
+        // Score with color
+        doc.setTextColor(...scoreColor);
+        doc.setFont('helvetica', 'bold');
+        doc.text(String(net.securityScore), colX[4] + 2, y + 4);
+        
+        // Channel
+        doc.setTextColor(40, 40, 40);
+        doc.setFont('helvetica', 'normal');
+        doc.text(String(net.channel), colX[5] + 2, y + 4);
+        
+        y += 10;
+    });
+    
+    // ═══════════════════════════════════════════════════════════════
+    // FINDINGS & RECOMMENDATIONS PAGE
+    // ═══════════════════════════════════════════════════════════════
+    
+    addPage();
+    
+    // Header
+    doc.setFillColor(...dark);
+    doc.rect(0, 0, pageWidth, 25, 'F');
+    doc.setTextColor(...primary);
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('FINDINGS & RECOMMENDATIONS', margin, 17);
+    
+    y = 40;
+    
+    // Critical findings
+    const criticalNets = data.networks.filter(n => n.securityScore < 40);
+    const warningNets = data.networks.filter(n => n.securityScore >= 40 && n.securityScore < 70);
+    
+    if (criticalNets.length > 0) {
+        doc.setFillColor(255, 240, 240);
+        doc.roundedRect(margin, y, pageWidth - 2 * margin, 8 + criticalNets.length * 8, 2, 2, 'F');
+        
+        doc.setTextColor(...red);
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'bold');
+        doc.text(`CRITICAL ISSUES (${criticalNets.length})`, margin + 5, y + 7);
+        
+        y += 12;
+        doc.setTextColor(80, 80, 80);
+        doc.setFontSize(8);
+        doc.setFont('helvetica', 'normal');
+        
+        criticalNets.forEach(net => {
+            const issue = net.encryption === 'Open' ? 'No encryption - data exposed' : 
+                         net.encryption === 'WEP' ? 'WEP broken - can be cracked in minutes' : 
+                         'Multiple security issues';
+            doc.text(`• ${net.ssid}: ${issue}`, margin + 5, y);
+            y += 8;
+        });
+        y += 10;
+    }
+    
+    // Recommendations
+    checkPage(60);
+    doc.setTextColor(30, 30, 30);
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    doc.text('REMEDIATION RECOMMENDATIONS', margin, y);
+    
+    y += 12;
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    
+    const recommendations = [
+        { priority: 'CRITICAL', text: 'Replace all WEP/Open networks with WPA2-AES or WPA3 immediately' },
+        { priority: 'HIGH', text: 'Disable WPS (WiFi Protected Setup) on all access points' },
+        { priority: 'HIGH', text: 'Change default SSIDs to non-identifying names' },
+        { priority: 'MEDIUM', text: 'Use strong passphrases (12+ characters, mixed case, numbers, symbols)' },
+        { priority: 'MEDIUM', text: 'Position APs on non-overlapping channels (1, 6, or 11)' },
+        { priority: 'LOW', text: 'Consider upgrading WPA2 networks to WPA3 where supported' }
+    ];
+    
+    recommendations.forEach(rec => {
+        checkPage(15);
+        const color = rec.priority === 'CRITICAL' ? red : rec.priority === 'HIGH' ? yellow : gray;
+        
+        doc.setFillColor(...color);
+        doc.roundedRect(margin, y, 45, 6, 1, 1, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(6);
+        doc.setFont('helvetica', 'bold');
+        doc.text(rec.priority, margin + 22.5, y + 4.5, { align: 'center' });
+        
+        doc.setTextColor(40, 40, 40);
+        doc.setFontSize(8);
+        doc.setFont('helvetica', 'normal');
+        doc.text(rec.text, margin + 50, y + 4.5);
+        
+        y += 12;
+    });
+    
+    // ═══════════════════════════════════════════════════════════════
+    // FOOTER ON ALL PAGES
+    // ═══════════════════════════════════════════════════════════════
+    
+    const totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i);
+        
+        // Footer line
+        doc.setDrawColor(200, 200, 200);
+        doc.setLineWidth(0.3);
+        doc.line(margin, pageHeight - 15, pageWidth - margin, pageHeight - 15);
+        
+        // Footer text
+        doc.setTextColor(...gray);
+        doc.setFontSize(7);
+        doc.setFont('helvetica', 'normal');
+        doc.text('GARUDA WiFi Security Toolkit | Compliance Assessment Report', margin, pageHeight - 10);
+        doc.text(`Page ${i} of ${totalPages}`, pageWidth - margin, pageHeight - 10, { align: 'right' });
+        
+        // Confidential stamp
+        doc.setTextColor(200, 200, 200);
+        doc.setFontSize(6);
+        doc.text('CONFIDENTIAL', pageWidth / 2, pageHeight - 10, { align: 'center' });
+    }
+    
+    // Save
+    const filename = `GARUDA_Security_Report_${new Date().toISOString().split('T')[0]}.pdf`;
+    doc.save(filename);
+    
+    } catch (error) {
+        console.error('PDF generation error:', error);
+        showToast('PDF error. Using print dialog...', 'error');
+        generatePrintablePDF(data);
+    }
+}
+
+// Fallback: Generate printable HTML page
+function generatePrintablePDF(data) {
+    const reportDate = new Date().toLocaleString('id-ID');
+    const reportId = 'GARUDA-' + Date.now().toString(36).toUpperCase();
+    
+    let html = `
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GARUDA Security Report</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; padding: 40px; color: #333; max-width: 800px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 3px solid #00d4aa; }
+        .logo { font-size: 36px; font-weight: bold; color: #00d4aa; }
+        .subtitle { color: #666; margin-top: 5px; }
+        .meta { background: #f5f7fa; padding: 15px; border-radius: 8px; margin-bottom: 25px; font-size: 12px; }
+        h2 { color: #00d4aa; margin: 25px 0 15px; padding-bottom: 8px; border-bottom: 1px solid #ddd; }
+        .stats { display: flex; gap: 15px; margin-bottom: 25px; }
+        .stat-box { flex: 1; padding: 15px; text-align: center; border-radius: 8px; color: white; }
+        .stat-box.total { background: #00d4aa; }
+        .stat-box.secure { background: #2ed573; }
+        .stat-box.warning { background: #ffa502; }
+        .stat-box.critical { background: #ff4757; }
+        .stat-value { font-size: 28px; font-weight: bold; }
+        .stat-label { font-size: 11px; opacity: 0.9; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 11px; }
+        th { background: #f0f0f0; padding: 10px; text-align: left; font-weight: 600; }
+        td { padding: 8px 10px; border-bottom: 1px solid #eee; }
+        tr:hover { background: #f9f9f9; }
+        .score { font-weight: bold; padding: 3px 8px; border-radius: 4px; }
+        .score-good { background: #d4edda; color: #155724; }
+        .score-warn { background: #fff3cd; color: #856404; }
+        .score-bad { background: #f8d7da; color: #721c24; }
+        .finding { background: #fff0f0; border-left: 4px solid #ff4757; padding: 12px; margin-bottom: 10px; border-radius: 0 8px 8px 0; }
+        .finding-title { font-weight: bold; color: #ff4757; }
+        .rec { background: #f0fff4; border-left: 4px solid #00d4aa; padding: 12px; margin-bottom: 10px; border-radius: 0 8px 8px 0; }
+        .frameworks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .framework { background: #f5f7fa; padding: 10px; border-radius: 6px; font-size: 11px; }
+        .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd; text-align: center; font-size: 10px; color: #999; }
+        .hidden-tag { background: #ffa502; color: white; padding: 2px 6px; border-radius: 3px; font-size: 9px; }
+        @media print { 
+            body { padding: 20px; } 
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🛡️ GARUDA</div>
+        <div class="subtitle">WiFi Security Assessment Report</div>
+    </div>
+    
+    <div class="meta">
+        <strong>Report ID:</strong> ${reportId}<br>
+        <strong>Generated:</strong> ${reportDate}<br>
+        <strong>Auditor:</strong> GARUDA Security Toolkit v${CONFIG.VERSION}
+    </div>
+    
+    <h2>📊 Executive Summary</h2>
+    <div class="stats">
+        <div class="stat-box total">
+            <div class="stat-value">${data.metadata.totalNetworks}</div>
+            <div class="stat-label">TOTAL</div>
+        </div>
+        <div class="stat-box secure">
+            <div class="stat-value">${data.summary.secure}</div>
+            <div class="stat-label">SECURE</div>
+        </div>
+        <div class="stat-box warning">
+            <div class="stat-value">${data.summary.warning}</div>
+            <div class="stat-label">WARNING</div>
+        </div>
+        <div class="stat-box critical">
+            <div class="stat-value">${data.summary.critical}</div>
+            <div class="stat-label">CRITICAL</div>
+        </div>
+    </div>
+    
+    <h2>📡 Network Inventory</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>SSID</th>
+                <th>BSSID</th>
+                <th>Vendor</th>
+                <th>Encryption</th>
+                <th>CH</th>
+                <th>Signal</th>
+                <th>Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${data.networks.map(n => `
+            <tr>
+                <td>${n.ssid} ${n.hidden ? '<span class="hidden-tag">HIDDEN</span>' : ''}</td>
+                <td style="font-family: monospace; font-size: 10px;">${n.bssid}</td>
+                <td>${n.vendor}</td>
+                <td>${n.encryption}</td>
+                <td>${n.channel}</td>
+                <td>${n.rssi} dBm</td>
+                <td><span class="score ${n.securityScore >= 70 ? 'score-good' : n.securityScore >= 40 ? 'score-warn' : 'score-bad'}">${n.securityScore}</span></td>
+            </tr>
+            `).join('')}
+        </tbody>
+    </table>
+    
+    ${data.summary.critical > 0 ? `
+    <h2>⚠️ Critical Findings</h2>
+    ${data.networks.filter(n => n.securityScore < 40).map(n => `
+    <div class="finding">
+        <div class="finding-title">${n.ssid}</div>
+        <div>${n.encryption === 'Open' ? 'No encryption - all data transmitted in cleartext' : n.encryption === 'WEP' ? 'WEP encryption is broken - can be cracked in minutes' : 'Multiple security issues detected'}</div>
+    </div>
+    `).join('')}
+    ` : ''}
+    
+    <h2>✅ Recommendations</h2>
+    <div class="rec">Replace all WEP/Open networks with WPA2-AES or WPA3</div>
+    <div class="rec">Disable WPS (WiFi Protected Setup) on all access points</div>
+    <div class="rec">Use strong passphrases (12+ characters with mixed case, numbers, symbols)</div>
+    <div class="rec">Position APs on non-overlapping channels (1, 6, or 11)</div>
+    
+    <h2>📋 Compliance Frameworks</h2>
+    <div class="frameworks">
+        <div class="framework"><strong>NIST SP 800-153</strong><br>Wireless LAN Security Guidelines</div>
+        <div class="framework"><strong>PCI DSS v4.0</strong><br>Payment Card Security Standard</div>
+        <div class="framework"><strong>ISO/IEC 27001:2022</strong><br>Information Security Management</div>
+        <div class="framework"><strong>Permenkominfo 20/2016</strong><br>Personal Data Protection (Indonesia)</div>
+    </div>
+    
+    <div class="footer">
+        <p>CONFIDENTIAL - Generated by GARUDA WiFi Security Toolkit</p>
+        <p>This report is for authorized security assessment purposes only.</p>
+    </div>
+    
+    <div class="no-print" style="text-align: center; margin-top: 30px;">
+        <button onclick="window.print()" style="background: #00d4aa; color: white; border: none; padding: 15px 40px; font-size: 16px; border-radius: 8px; cursor: pointer;">
+            🖨️ Print / Save as PDF
+        </button>
+        <p style="margin-top: 10px; color: #666; font-size: 12px;">Use "Save as PDF" in print dialog</p>
+    </div>
+</body>
+</html>`;
+    
+    // Open in new window for printing
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+        printWindow.document.write(html);
+        printWindow.document.close();
+    } else {
+        showToast('Please allow popups for PDF export', 'error');
+    }
 }
 
 function downloadReport(content, filename, mimeType) {

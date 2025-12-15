@@ -13,7 +13,7 @@ Portable WiFi security assessment tool berbasis ESP8266 dengan web interface. Un
 - 📡 **WiFi Scanner** - Scan semua jaringan 2.4GHz terdekat
 - 🔍 **Security Analysis** - Scoring keamanan berbasis standar industri
 - 🏭 **Vendor Lookup** - Identifikasi merek router dari MAC address
-- 📊 **Multi-format Export** - TXT, CSV, JSON reports
+- 📊 **Multi-format Export** - PDF, TXT, CSV, JSON reports
 - 📱 **Mobile Friendly** - Responsive web interface
 - 🖥️ **OLED Display** - Status real-time di layar 0.96"
 - 📋 **Compliance Check** - NIST, PCI DSS, ISO 27001, Permenkominfo

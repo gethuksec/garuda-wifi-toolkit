@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
     <!-- Loading Overlay -->
@@ -393,6 +394,13 @@
                     </div>
 
                     <div class="reports-grid">
+                        <div class="card report-card report-featured" onclick="generateReport('pdf')">
+                            <div class="report-badge">COMPLIANCE</div>
+                            <div class="report-icon"><i class="fas fa-file-pdf"></i></div>
+                            <h3>PDF Report</h3>
+                            <p>Professional compliance report</p>
+                            <span class="file-type">.PDF</span>
+                        </div>
                         <div class="card report-card" onclick="generateReport('txt')">
                             <div class="report-icon"><i class="fas fa-file-alt"></i></div>
                             <h3>Text Report</h3>
@@ -414,14 +422,16 @@
                     </div>
 
                     <div class="card">
-                        <h3><i class="fas fa-info-circle"></i> Report Contents</h3>
+                        <h3><i class="fas fa-info-circle"></i> PDF Report Contents</h3>
                         <ul class="feature-list">
                             <li><i class="fas fa-check"></i> Executive Summary</li>
-                            <li><i class="fas fa-check"></i> Network Inventory</li>
+                            <li><i class="fas fa-check"></i> Network Inventory Table</li>
                             <li><i class="fas fa-check"></i> Security Scores & Grades</li>
-                            <li><i class="fas fa-check"></i> Vulnerability Findings</li>
-                            <li><i class="fas fa-check"></i> Compliance Status (NIST, PCI, ISO)</li>
+                            <li><i class="fas fa-check"></i> Critical Findings</li>
+                            <li><i class="fas fa-check"></i> Compliance Frameworks</li>
                             <li><i class="fas fa-check"></i> Remediation Recommendations</li>
+                            <li><i class="fas fa-check"></i> Vendor Identification</li>
+                            <li><i class="fas fa-check"></i> Confidential Watermark</li>
                         </ul>
                     </div>
                 </div>
