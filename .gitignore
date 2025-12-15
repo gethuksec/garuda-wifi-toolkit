@@ -1,0 +1,32 @@
+# Documentation (PRD files)
+garuda-prd*.md
+garuda-impl*.md
+
+# Cursor IDE
+.cursor/
+
+# Arduino IDE
+*.elf
+*.hex
+*.eep
+*.bin
+
+# Build artifacts
+build/
+*.o
+*.a
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+

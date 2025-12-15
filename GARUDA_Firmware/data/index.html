@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0a0e14">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>GARUDA Security Toolkit</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="app-loader">
+        <div class="loader-content">
+            <div class="loader-logo">
+                <svg class="garuda-logo" viewBox="0 0 100 100" width="80" height="80">
+                    <defs>
+                        <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00d4aa"/>
+                            <stop offset="100%" style="stop-color:#00a8ff"/>
+                        </linearGradient>
+                    </defs>
+                    <path fill="url(#logoGrad)" d="M50 5 L90 25 L90 55 C90 75 70 90 50 95 C30 90 10 75 10 55 L10 25 Z"/>
+                    <path fill="#0a0e14" d="M50 15 L80 30 L80 55 C80 70 65 82 50 86 C35 82 20 70 20 55 L20 30 Z"/>
+                    <path fill="url(#logoGrad)" d="M50 28 L35 50 L42 50 L42 70 L58 70 L58 50 L65 50 Z"/>
+                    <circle fill="url(#logoGrad)" cx="50" cy="42" r="6"/>
+                </svg>
+            </div>
+            <div class="loader-text">GARUDA</div>
+            <div class="loader-bar"><div></div></div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Mobile Header -->
+        <header class="mobile-header">
+            <button class="back-btn" id="back-btn" onclick="goBack()" style="display: none;">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="mobile-brand">
+                <svg class="garuda-logo-xs" viewBox="0 0 100 100" width="28" height="28">
+                    <defs>
+                        <linearGradient id="logoGradXs" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00d4aa"/>
+                            <stop offset="100%" style="stop-color:#00a8ff"/>
+                        </linearGradient>
+                    </defs>
+                    <path fill="url(#logoGradXs)" d="M50 5 L90 25 L90 55 C90 75 70 90 50 95 C30 90 10 75 10 55 L10 25 Z"/>
+                    <path fill="#0a0e14" d="M50 15 L80 30 L80 55 C80 70 65 82 50 86 C35 82 20 70 20 55 L20 30 Z"/>
+                    <path fill="url(#logoGradXs)" d="M50 28 L35 50 L42 50 L42 70 L58 70 L58 50 L65 50 Z"/>
+                    <circle fill="url(#logoGradXs)" cx="50" cy="42" r="6"/>
+                </svg>
+                <span>GARUDA</span>
+            </div>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </header>
+
+        <div class="main-layout">
+            <!-- Sidebar -->
+            <nav class="sidebar" id="sidebar">
+                <div class="brand">
+                    <div class="brand-icon">
+                        <svg class="garuda-logo-sm" viewBox="0 0 100 100" width="36" height="36">
+                            <defs>
+                                <linearGradient id="logoGradSm" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#00d4aa"/>
+                                    <stop offset="100%" style="stop-color:#00a8ff"/>
+                                </linearGradient>
+                            </defs>
+                            <path fill="url(#logoGradSm)" d="M50 5 L90 25 L90 55 C90 75 70 90 50 95 C30 90 10 75 10 55 L10 25 Z"/>
+                            <path fill="#111820" d="M50 15 L80 30 L80 55 C80 70 65 82 50 86 C35 82 20 70 20 55 L20 30 Z"/>
+                            <path fill="url(#logoGradSm)" d="M50 28 L35 50 L42 50 L42 70 L58 70 L58 50 L65 50 Z"/>
+                            <circle fill="url(#logoGradSm)" cx="50" cy="42" r="6"/>
+                        </svg>
+                    </div>
+                    <div class="brand-text">
+                        <span class="brand-name">GARUDA</span>
+                        <span class="brand-version">v1.3</span>
+                    </div>
+                </div>
+
+                <ul class="nav-links">
+                    <li class="nav-item active" onclick="showSection('dashboard'); closeMobileMenu();">
+                        <i class="fas fa-th-large"></i>
+                        <span>Dashboard</span>
+                    </li>
+                    <li class="nav-item" onclick="showSection('scanner'); closeMobileMenu();">
+                        <i class="fas fa-radar"></i>
+                        <span>WiFi Scanner</span>
+                    </li>
+                    <li class="nav-item" onclick="showSection('analysis'); closeMobileMenu();">
+                        <i class="fas fa-shield-virus"></i>
+                        <span>Security Audit</span>
+                    </li>
+                    <li class="nav-item" onclick="showSection('history'); closeMobileMenu();">
+                        <i class="fas fa-history"></i>
+                        <span>Scan History</span>
+                    </li>
+                    <li class="nav-item" onclick="showSection('reports'); closeMobileMenu();">
+                        <i class="fas fa-file-export"></i>
+                        <span>Reports</span>
+                    </li>
+                    <li class="nav-item" onclick="showSection('settings'); closeMobileMenu();">
+                        <i class="fas fa-sliders-h"></i>
+                        <span>Settings</span>
+                    </li>
+                </ul>
+
+                <div class="sidebar-footer">
+                    <div class="status-badge online">
+                        <span class="status-dot"></span>
+                        <span>System Online</span>
+                    </div>
+                    <div class="compliance-badges">
+                        <span>NIST</span>
+                        <span>PCI</span>
+                        <span>ISO</span>
+                    </div>
+                    <p class="credits">Gethuk Security</p>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="content-area">
+                <!-- DASHBOARD -->
+                <div id="dashboard" class="section active">
+                    <div class="page-header">
+                        <div>
+                            <h1><i class="fas fa-satellite-dish"></i> Security Dashboard</h1>
+                            <p class="subtitle">WiFi Security Assessment Center</p>
+                        </div>
+                        <div class="header-actions">
+                            <span class="live-badge"><span class="pulse"></span> LIVE</span>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <!-- Quick Stats -->
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-search"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="scan-count-dash">0</span>
+                                <span class="stat-label">Total Scans</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="uptime">0h 0m</span>
+                                <span class="stat-label">Uptime</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-memory"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value">~35KB</span>
+                                <span class="stat-label">Free RAM</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-wifi"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="network-count">0</span>
+                                <span class="stat-label">Networks</span>
+                            </div>
+                        </div>
+
+                        <!-- Compliance Panel -->
+                        <div class="card compliance-panel">
+                            <h3><i class="fas fa-certificate"></i> Compliance Frameworks</h3>
+                            <div class="compliance-grid">
+                                <div class="compliance-item">
+                                    <div class="compliance-icon"><i class="fas fa-landmark"></i></div>
+                                    <div class="compliance-info">
+                                        <strong>NIST SP 800-153</strong>
+                                        <span>Wireless LAN Security</span>
+                                    </div>
+                                </div>
+                                <div class="compliance-item">
+                                    <div class="compliance-icon"><i class="fas fa-credit-card"></i></div>
+                                    <div class="compliance-info">
+                                        <strong>PCI DSS v4.0</strong>
+                                        <span>Payment Security</span>
+                                    </div>
+                                </div>
+                                <div class="compliance-item">
+                                    <div class="compliance-icon"><i class="fas fa-globe"></i></div>
+                                    <div class="compliance-info">
+                                        <strong>ISO 27001:2022</strong>
+                                        <span>Info Security Mgmt</span>
+                                    </div>
+                                </div>
+                                <div class="compliance-item">
+                                    <div class="compliance-icon"><i class="fas fa-flag"></i></div>
+                                    <div class="compliance-info">
+                                        <strong>Permenkominfo</strong>
+                                        <span>Indonesia Data Law</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- System Log -->
+                        <div class="card log-panel">
+                            <div class="card-header">
+                                <h3><i class="fas fa-terminal"></i> System Log</h3>
+                                <span class="live-indicator"></span>
+                            </div>
+                            <div class="terminal-window">
+                                <div id="log-content">
+                                    <div class="log-entry"><span class="log-time">[--:--:--]</span> <span class="log-info">Initializing...</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="card actions-panel">
+                            <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                            <div class="action-buttons">
+                                <button class="btn btn-primary btn-lg" onclick="showSection('scanner'); startScan();">
+                                    <i class="fas fa-search-location"></i>
+                                    <span>Scan Networks</span>
+                                </button>
+                                <button class="btn btn-lg" onclick="showSection('reports');">
+                                    <i class="fas fa-file-alt"></i>
+                                    <span>Generate Report</span>
+                                </button>
+                                <button class="btn btn-lg" onclick="showSection('history');">
+                                    <i class="fas fa-history"></i>
+                                    <span>View History</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SCANNER -->
+                <div id="scanner" class="section">
+                    <div class="page-header">
+                        <div>
+                            <h1><i class="fas fa-radar"></i> WiFi Scanner</h1>
+                            <p class="subtitle">Discover and analyze nearby networks</p>
+                        </div>
+                        <button class="btn btn-primary" id="btn-scan" onclick="startScan()">
+                            <i class="fas fa-play"></i>
+                            <span>Start Scan</span>
+                        </button>
+                    </div>
+
+                    <!-- Scanning Animation -->
+                    <div class="scan-overlay" id="scan-status-panel" style="display: none;">
+                        <div class="scan-animation">
+                            <div class="radar">
+                                <div class="radar-sweep"></div>
+                                <div class="radar-dot"></div>
+                            </div>
+                        </div>
+                        <h2>Scanning WiFi Spectrum</h2>
+                        <p>Analyzing 2.4GHz channels...</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="scan-progress-bar"></div>
+                        </div>
+                        <span class="progress-text" id="scan-progress-text">0%</span>
+                    </div>
+
+                    <!-- Results Table -->
+                    <div class="card" id="scan-results-container">
+                        <div class="table-responsive">
+                            <table class="network-table">
+                                <thead>
+                                    <tr>
+                                        <th>Network</th>
+                                        <th>Signal</th>
+                                        <th>Security</th>
+                                        <th>CH</th>
+                                        <th>Score</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="wifi-list">
+                                    <tr>
+                                        <td colspan="6" class="empty-state">
+                                            <i class="fas fa-wifi"></i>
+                                            <p>Click "Start Scan" to discover networks</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ANALYSIS -->
+                <div id="analysis" class="section">
+                    <div class="page-header">
+                        <div>
+                            <h1><i class="fas fa-shield-virus"></i> Security Audit</h1>
+                            <p class="subtitle">Comprehensive compliance assessment</p>
+                        </div>
+                        <span class="badge badge-large" id="analysis-network-name">No Target</span>
+                    </div>
+
+                    <div class="analysis-layout">
+                        <!-- Score Panel -->
+                        <div class="card score-panel">
+                            <div class="score-circle" id="score-gauge">
+                                <svg viewBox="0 0 36 36">
+                                    <path class="score-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                    <path class="score-fill" id="score-arc" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                </svg>
+                                <div class="score-content">
+                                    <span class="score-value" id="score-number">--</span>
+                                    <span class="score-label">Grade</span>
+                                </div>
+                            </div>
+                            <div class="score-rating" id="score-rating">Select a network to analyze</div>
+                        </div>
+
+                        <!-- Target Details -->
+                        <div class="card details-panel">
+                            <h3><i class="fas fa-fingerprint"></i> Target Fingerprint</h3>
+                            <div class="detail-grid">
+                                <div class="detail-item">
+                                    <span class="detail-label">BSSID</span>
+                                    <span class="detail-value mono" id="detail-mac">--:--:--:--:--:--</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Vendor</span>
+                                    <span class="detail-value" id="detail-vendor">Unknown</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Encryption</span>
+                                    <span class="detail-value" id="detail-enc">--</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Signal</span>
+                                    <span class="detail-value" id="detail-signal">-- dBm</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analysis Details -->
+                    <div class="card" id="analysis-details" style="display: none;">
+                        <div class="card-header">
+                            <h3><i class="fas fa-clipboard-list"></i> Security Assessment</h3>
+                            <span class="tag">NIST • PCI • ISO</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="assessment-table">
+                                <tbody id="compliance-list"></tbody>
+                            </table>
+                        </div>
+                        <div id="rec-list" class="recommendations"></div>
+                    </div>
+                </div>
+
+                <!-- HISTORY -->
+                <div id="history" class="section">
+                    <div class="page-header">
+                        <div>
+                            <h1><i class="fas fa-history"></i> Scan History</h1>
+                            <p class="subtitle">Previous scan results</p>
+                        </div>
+                        <button class="btn btn-danger" onclick="clearHistory()">
+                            <i class="fas fa-trash"></i>
+                            <span>Clear</span>
+                        </button>
+                    </div>
+
+                    <div class="history-grid" id="history-list">
+                        <div class="empty-state">
+                            <i class="fas fa-history"></i>
+                            <p>No scan history yet</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- REPORTS -->
+                <div id="reports" class="section">
+                    <div class="page-header">
+                        <div>
+                            <h1><i class="fas fa-file-export"></i> Reports</h1>
+                            <p class="subtitle">Generate security assessment reports</p>
+                        </div>
+                    </div>
+
+                    <div class="reports-grid">
+                        <div class="card report-card" onclick="generateReport('txt')">
+                            <div class="report-icon"><i class="fas fa-file-alt"></i></div>
+                            <h3>Text Report</h3>
+                            <p>Human readable format</p>
+                            <span class="file-type">.TXT</span>
+                        </div>
+                        <div class="card report-card" onclick="generateReport('csv')">
+                            <div class="report-icon"><i class="fas fa-table"></i></div>
+                            <h3>CSV Export</h3>
+                            <p>Spreadsheet compatible</p>
+                            <span class="file-type">.CSV</span>
+                        </div>
+                        <div class="card report-card" onclick="generateReport('json')">
+                            <div class="report-icon"><i class="fas fa-code"></i></div>
+                            <h3>JSON Export</h3>
+                            <p>Structured data</p>
+                            <span class="file-type">.JSON</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fas fa-info-circle"></i> Report Contents</h3>
+                        <ul class="feature-list">
+                            <li><i class="fas fa-check"></i> Executive Summary</li>
+                            <li><i class="fas fa-check"></i> Network Inventory</li>
+                            <li><i class="fas fa-check"></i> Security Scores & Grades</li>
+                            <li><i class="fas fa-check"></i> Vulnerability Findings</li>
+                            <li><i class="fas fa-check"></i> Compliance Status (NIST, PCI, ISO)</li>
+                            <li><i class="fas fa-check"></i> Remediation Recommendations</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- SETTINGS -->
+                <div id="settings" class="section">
+                    <div class="page-header">
+                        <div>
+                            <h1><i class="fas fa-sliders-h"></i> Settings</h1>
+                            <p class="subtitle">Device configuration</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-grid">
+                        <div class="card">
+                            <h3><i class="fas fa-wifi"></i> Access Point</h3>
+                            <div class="form-group">
+                                <label>SSID Name</label>
+                                <input type="text" class="input" value="GARUDA-Tool" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Password</label>
+                                <input type="password" class="input" value="garuda2025" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Channel</label>
+                                <select class="input" disabled>
+                                    <option>1</option>
+                                    <option>6</option>
+                                    <option>11</option>
+                                </select>
+                            </div>
+                            <p class="hint">Configuration changes require firmware recompile</p>
+                        </div>
+
+                        <div class="card">
+                            <h3><i class="fas fa-microchip"></i> Device Info</h3>
+                            <div class="info-list">
+                                <div class="info-item">
+                                    <span>Firmware</span>
+                                    <strong>GARUDA v1.2.0</strong>
+                                </div>
+                                <div class="info-item">
+                                    <span>Device ID</span>
+                                    <strong>GRDA-001</strong>
+                                </div>
+                                <div class="info-item">
+                                    <span>IP Address</span>
+                                    <strong>192.168.4.1</strong>
+                                </div>
+                                <div class="info-item">
+                                    <span>Platform</span>
+                                    <strong>ESP8266</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3><i class="fas fa-book"></i> About</h3>
+                            <p>GARUDA (Gadget Analisis & Riset Untuk Defense & Audit) is an open-source WiFi security assessment toolkit designed for defensive security and education.</p>
+                            <div class="about-links">
+                                <a href="https://github.com" target="_blank"><i class="fab fa-github"></i> GitHub</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-overlay" id="mobile-overlay" onclick="closeMobileMenu()"></div>
+
+    <script src="script.js"></script>
+    <script>
+        // Mobile menu functions
+        function toggleMobileMenu() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('mobile-overlay').classList.toggle('show');
+        }
+        function closeMobileMenu() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('mobile-overlay').classList.remove('show');
+        }
+
+        // Hide loader after page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('app-loader').classList.add('hidden');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
